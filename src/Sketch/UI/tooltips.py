@@ -108,7 +108,6 @@ class Tooltips:
             y = widget.winfo_rooty() + widget.winfo_height()
             
             if self.after_id:
-                print('after_id in enter')
                 self.root.after_cancel(self.after_id)
             self.after_id = self.root.after(config.preferences.tooltip_delay,
                                             self.popup_delayed,

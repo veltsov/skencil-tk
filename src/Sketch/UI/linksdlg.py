@@ -163,6 +163,7 @@ class LinkRow:
 class LinksPanel(SketchPanel):
 
     title = _("Links")
+    resize_policy = 'elastic'
     receivers = SketchPanel.receivers[:]
 
     def __init__(self, master, main_window, doc):
