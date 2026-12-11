@@ -38,13 +38,12 @@ def svgimport():
 
 
 def gs_render(eps, png, width, height):
-    cmd = [os.environ.get('GS') or 'gs',
-           '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dQUIET',
-           '-sDEVICE=png16m', '-r100',
-           '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
-           '-dDEVICEWIDTHPOINTS=%g' % width,
-           '-dDEVICEHEIGHTPOINTS=%g' % height, '-dFIXEDMEDIA',
-           '-sOutputFile=%s' % png, eps]
+    cmd = testsupport.gs_command(
+        ['-sDEVICE=png16m', '-r100',
+         '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+         '-dDEVICEWIDTHPOINTS=%g' % width,
+         '-dDEVICEHEIGHTPOINTS=%g' % height, '-dFIXEDMEDIA',
+         '-sOutputFile=%s' % png, eps])
     subprocess.check_call(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return png
 

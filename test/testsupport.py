@@ -143,13 +143,22 @@ def sk2ps(infile, outfile, embed_fonts=0):
                           stderr=subprocess.PIPE)
 
 
+# The ghostscript options of the application (Sketch.Lib.util.GS_OPTIONS),
+# repeated here rather than imported: the tests also run against the
+# older build of the baseline revision (--record), which may lack it.
+GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS']
+
+
+def gs_command(args):
+    """The ghostscript command line for ARGS, with GS_OPTIONS."""
+    return [os.environ.get('GS') or 'gs'] + GS_OPTIONS + list(args)
+
+
 def gs_rasterize(src, png, dpi=100):
     """Rasterize PS/EPS/PDF to PNG with ghostscript, cropped to the
     bounding box for EPS input."""
-    cmd = [os.environ.get('GS') or 'gs',
-           '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dQUIET',
-           '-sDEVICE=png16m', '-r%d' % dpi,
-           '-dEPSCrop', '-sOutputFile=%s' % png, src]
+    cmd = gs_command(['-sDEVICE=png16m', '-r%d' % dpi,
+                      '-dEPSCrop', '-sOutputFile=%s' % png, src])
     subprocess.check_call(cmd, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE)
 

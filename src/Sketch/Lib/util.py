@@ -85,31 +85,47 @@ def ghostscript_command():
     return os.environ.get('GS') or 'gs'
 
 
-def _gs_command(args):
-    # the full command line for the given ghostscript arguments
-    return [ghostscript_command()] + list(args)
+# The options of every ghostscript run (gs_command and the run_gs
+# family): quiet, sandboxed, no prompting, exit at the end of the
+# input.  -dNOPLATFONTS disables the platform (fontconfig) font
+# lookup; Skencil supplies its fonts through GS_LIB anyway.  It also
+# avoids a ghostscript 10.08 regression (the FID reuse check of
+# upstream bug 709465): with platform fonts enabled, a disk font
+# registered under a second name (`/X findfont /Y exch definefont',
+# as e.g. Grace's EPS output does) fails with /invalidaccess in
+# definefont, while with -dNOPLATFONTS definefont copies the
+# read-only font dictionary first.
+GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS']
+
+
+def gs_command(args, common = True):
+    """Return the full ghostscript command line (a list) for ARGS:
+    the interpreter, GS_OPTIONS unless COMMON is false, then ARGS."""
+    return ([ghostscript_command()] + (GS_OPTIONS if common else [])
+            + list(args))
 
 
 def run_gs(args):
-    """Run the ghostscript interpreter with ARGS (a list of command
-    line arguments, without the program name; no shell involved, so
-    arguments with spaces need no quoting) and wait for it.  Return
-    the exit status."""
-    return subprocess.call(_gs_command(args))
+    """Run the ghostscript interpreter with GS_OPTIONS and ARGS (a list
+    of command line arguments, without the program name; no shell
+    involved, so arguments with spaces need no quoting) and wait for
+    it.  Return the exit status."""
+    return subprocess.call(gs_command(args))
 
 
 def run_gs_pipe(args):
     """Run the ghostscript interpreter with ARGS and return a file
     object connected to its standard input, for piping PostScript into
     it (like popen_write, but without a shell)."""
-    return ProcessPipe(subprocess.Popen(_gs_command(args),
+    return ProcessPipe(subprocess.Popen(gs_command(args),
                                         stdin=subprocess.PIPE))
 
 
-def run_gs_output(args):
-    """Run the ghostscript interpreter with ARGS and return a tuple
-    (exit status, combined standard output and error as unicode)."""
-    po = subprocess.Popen(_gs_command(args), stdin=subprocess.PIPE,
+def run_gs_output(args, common = True):
+    """Run the ghostscript interpreter with ARGS (and GS_OPTIONS unless
+    COMMON is false) and return a tuple (exit status, combined standard
+    output and error as unicode)."""
+    po = subprocess.Popen(gs_command(args, common), stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     out, err = po.communicate()
     # the output ends up in warning messages (str); undecodable bytes

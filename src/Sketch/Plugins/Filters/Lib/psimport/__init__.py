@@ -103,6 +103,23 @@ def parse_pages(text, count):
     return sorted(pages)
 
 
+_svg_root_rx = re.compile(rb'<svg\b[^>]*>')
+_unitless_size_rx = re.compile(rb'(\s(?:width|height)\s*=\s*["\'])'
+                               rb'([-+0-9.eE]+)(["\'])')
+
+def size_in_pt(data):
+    """Return the SVG DATA of pdftocairo with the unit pt added to a
+    unitless width and height of the root element.  The user unit of
+    pdftocairo's SVG is the PDF point; newer versions write the size in
+    pt, older ones (e.g. poppler 21.01) without a unit, which SVG
+    reads as px (0.75 pt)."""
+    match = _svg_root_rx.search(data)
+    if match is None:
+        return data
+    tag = _unitless_size_rx.sub(rb'\1\2pt\3', match.group(0))
+    return data[:match.start()] + tag + data[match.end():]
+
+
 class Source:
 
     """A PostScript, EPS or PDF file prepared for the conversion: the
@@ -173,8 +190,11 @@ class Source:
                                     "PostScript needs ghostscript")
                                   % {'tool': gs})
         self.pdf = os.path.join(self.dir, 'converted.pdf')
-        run([gs, '-q', '-dSAFER', '-dBATCH', '-dNOPAUSE',
-             '-sDEVICE=pdfwrite', '-sOutputFile=' + self.pdf] + args, what)
+        # no object streams (written by default since gs 10.03; older
+        # versions ignore the switch): poppler 21.01 (e.g. Cygwin's)
+        # hangs on them in pdfinfo and pdftocairo
+        run(util.gs_command(['-sDEVICE=pdfwrite', '-dWriteObjStms=false',
+                             '-sOutputFile=' + self.pdf] + args), what)
 
     def eps_to_pdf(self, filename):
         # the page is the bounding box (also a trailing one, which
@@ -229,7 +249,7 @@ class Source:
         run([tool('pdftocairo', 'poppler-utils'), '-svg',
              '-f', str(page), '-l', str(page), self.pdf, out], 'pdftocairo')
         with open(out, 'rb') as f:
-            return f.read()
+            return size_in_pt(f.read())
 
     def import_pages(self, pages):
         """Import the pages PAGES (a selection text) into a document."""

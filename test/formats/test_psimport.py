@@ -103,13 +103,12 @@ def dos_eps(eps):
 
 
 def gs_render(args, png, width, height):
-    cmd = [os.environ.get('GS') or 'gs',
-           '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dQUIET',
-           '-sDEVICE=png16m', '-r100',
-           '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
-           '-dDEVICEWIDTHPOINTS=%g' % width,
-           '-dDEVICEHEIGHTPOINTS=%g' % height, '-dFIXEDMEDIA',
-           '-sOutputFile=%s' % png] + args
+    cmd = testsupport.gs_command(
+        ['-sDEVICE=png16m', '-r100',
+         '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+         '-dDEVICEWIDTHPOINTS=%g' % width,
+         '-dDEVICEHEIGHTPOINTS=%g' % height, '-dFIXEDMEDIA',
+         '-sOutputFile=%s' % png] + args)
     subprocess.check_call(cmd, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE)
     return png

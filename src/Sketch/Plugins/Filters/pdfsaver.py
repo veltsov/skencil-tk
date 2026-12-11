@@ -59,8 +59,7 @@ def save(document, file, filename, options = {}):
     offx = -llx
     offy = -lly
 
-    args = ['-dSAFER', '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite',
-            '-dCompatibilityLevel=%s' % compat]
+    args = ['-sDEVICE=pdfwrite', '-dCompatibilityLevel=%s' % compat]
     if options.get('images'):
         args += ['-dAutoFilterColorImages=false',
                  '-sColorImageFilter=FlateEncode']

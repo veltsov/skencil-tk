@@ -52,7 +52,6 @@ def render_preview(filename, startx, starty, width, height, resolution = None):
         # operator is redefined to do nothing); no shell involved, so
         # the file name needs no quoting (util.run_gs)
         util.run_gs(['-sDEVICE=ppmraw', '-r%d' % resolution,
-                     '-dNOPAUSE', '-dSAFER', '-q',
                      '-sOutputFile=' + temp,
                      '-g%dx%d' % (width, height),
                      '-c', '%f' % offx, '%f' % offy, 'translate',

@@ -110,12 +110,12 @@ def render_ps(filename, resolution, width, height, orig_x = 0, orig_y = 0,
               prolog = '', antialias = '', gsdevice = 'ppmraw'):
     temp = tempfile.mktemp()
 
-    args = ['-dSAFER', '-dNOPAUSE', '-g%dx%d' % (width, height),
+    args = ['-g%dx%d' % (width, height),
             '-r%d' % resolution, '-sOutputFile=' + temp]
     if antialias:
         args += ['-dTextAlphaBits=%d' % antialias,
                  '-dGraphicsAlphaBits=%d' % antialias]
-    args += ['-sDEVICE=' + gsdevice, '-q']
+    args += ['-sDEVICE=' + gsdevice]
     if prolog:
         args += ['-c', prolog]
     args += ['-c', '%f' % -orig_x, '%f' % -orig_y, 'translate',

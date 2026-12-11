@@ -1384,13 +1384,15 @@ class SVGSaver:
                 ok = result.returncode == 0 and os.path.exists(out)
             pdftocairo = shutil.which('pdftocairo')
             if not ok and pdftocairo:
-                # ghostscript's PDF through poppler's SVG output
+                # ghostscript's PDF through poppler's SVG output (no
+                # object streams: see psimport's gs())
                 pdf = os.path.join(tempdir, 'eps.pdf')
-                result = subprocess.run([util.ghostscript_command(),
-                                         '-q', '-dSAFER', '-dBATCH',
-                                         '-dNOPAUSE', '-sDEVICE=pdfwrite',
-                                         '-dEPSCrop', '-sOutputFile=' + pdf,
-                                         filename],
+                result = subprocess.run(util.gs_command(
+                                            ['-sDEVICE=pdfwrite',
+                                             '-dWriteObjStms=false',
+                                             '-dEPSCrop',
+                                             '-sOutputFile=' + pdf,
+                                             filename]),
                                         stdout = subprocess.PIPE,
                                         stderr = subprocess.PIPE,
                                         timeout = 120)
@@ -1443,6 +1445,10 @@ class SVGSaver:
                              sodipodi('namedview')):
                 continue
             group.append(child)
+        # e.g. the glyphs of pdftocairo's output: the plain flavour has
+        # no use elements, and the inkscape flavour keeps them for
+        # Skencil's clones
+        inline_uses(group)
         unchain_clips(group)
         prefix_ids(group, prefix)
         return outer
@@ -1460,7 +1466,6 @@ class SVGSaver:
             out = os.path.join(tempdir, 'eps.png')
             # like eps.render_preview, with transparency
             util.run_gs(['-sDEVICE=pngalpha', '-r%d' % dpi,
-                         '-dNOPAUSE', '-dSAFER', '-q',
                          '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
                          '-sOutputFile=' + out,
                          '-g%dx%d' % (pw, ph),
@@ -1543,6 +1548,76 @@ def prefix_ids(root, prefix):
                 elem.set(key, '#' + prefix + value[1:])
             elif 'url(' in value:
                 elem.set(key, _url_rx.sub(fix_url, value))
+
+
+_use_geometry = ('x', 'y', 'width', 'height', 'transform', XLINK_HREF,
+                 'href')
+
+def inline_uses(root):
+    """Replace the use elements in the element tree ROOT by groups with
+    copies of the referenced elements (the children of a symbol), and
+    remove the referenced elements no longer referenced."""
+    ids = dict((elem.get('id'), elem) for elem in root.iter()
+               if elem.get('id'))
+    targets = set()
+    # copies may contain uses again; references in cycles stay
+    for _ in range(8):
+        parents = dict((child, elem) for elem in root.iter()
+                       for child in elem)
+        uses = [elem for elem in root.iter(svg('use'))
+                if (elem.get(XLINK_HREF) or elem.get('href') or '')[1:]
+                in ids]
+        if not uses:
+            break
+        for use in uses:
+            name = (use.get(XLINK_HREF) or use.get('href'))[1:]
+            target = ids[name]
+            targets.add(name)
+            group = ET.Element(svg('g'))
+            for key, value in use.attrib.items():
+                if key not in _use_geometry and key != 'id':
+                    group.set(key, value)
+            transform = use.get('transform', '')
+            x = float(use.get('x') or 0); y = float(use.get('y') or 0)
+            if x or y:
+                transform = ('%s translate(%g,%g)'
+                             % (transform, x, y)).strip()
+            if transform:
+                group.set('transform', transform)
+            if target.tag == svg('symbol'):
+                copies = [ET.fromstring(ET.tostring(child))
+                          for child in target]
+            else:
+                copies = [ET.fromstring(ET.tostring(target))]
+            for copy in copies:
+                for elem in copy.iter():
+                    elem.attrib.pop('id', None)
+                group.append(copy)
+            if use.get('id'):
+                group.set('id', use.get('id'))
+            parent = parents[use]
+            parent[list(parent).index(use)] = group
+    # drop the inlined elements that are not rendered themselves (symbols
+    # and definitions) and that nothing refers to any more
+    refs = set()
+    for elem in root.iter():
+        for value in elem.attrib.values():
+            if value.startswith('#'):
+                refs.add(value[1:])
+            refs.update(_url_rx.findall(value))
+    parents = dict((child, elem) for elem in root.iter() for child in elem)
+    def hidden(elem):
+        if elem.tag == svg('symbol'):
+            return True
+        while elem in parents:
+            elem = parents[elem]
+            if elem.tag == svg('defs'):
+                return True
+        return False
+    for name in targets - refs:
+        target = ids[name]
+        if target in parents and hidden(target):
+            parents[target].remove(target)
 
 
 def unchain_clips(root):

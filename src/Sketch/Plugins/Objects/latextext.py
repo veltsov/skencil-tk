@@ -435,7 +435,8 @@ def remove_temp_files(dirname):
 # Hence the maximum allowed version is 9.55.
 try:
     # the `gs -v' version banner goes to stderr
-    banner = run_gs_output(['-v'])[1]
+    # (without the common options: -q would suppress it)
+    banner = run_gs_output(['-v'], common = False)[1]
     version = banner.split()[2].split('.')
     pstoedit_can_pdf = (int(version[0]), int(version[1])) <= (9, 55)
 except:
