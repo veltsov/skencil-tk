@@ -18,6 +18,55 @@ The EPS/PS/PDF import filter needs `poppler-utils` (`pdftocairo`,
 `pdfinfo`) at runtime; it is not in the AppImage (devdocs/ps-import.md),
 and its tests are skipped without it.
 
+### Cygwin
+
+The application also builds and runs on Cygwin (64-bit, Python 3.12;
+Cygwin's Tcl/Tk is the X11 port and threaded):
+
+```
+python312-devel python312-setuptools python312-tkinter
+python312-imaging python312-imaging-tk tcl-tk-devel libX11-devel
+libXext-devel xorgproto zlib-devel gcc-core gettext
+urw-base35-fonts-legacy xorg-server xinit
+```
+
+plus `ghostscript pstoedit poppler python312-pytest
+xorg-server-extra` (Xvfb) for the optional tools and the tests.
+Differences from Linux:
+
+- Python 3.12 has no `distutils`; the setuptools shim builds into
+  `build/lib.<platform>-cpython-312` (`<platform>` is
+  `cygwin-<release>-x86_64`) instead of `lib.<platform>-3.10`.  The
+  launchers, setup.py's `compileall` step and `test/testsupport.py`
+  accept both names (`sysconfig.get_platform()` plus `X.Y` or
+  `sys.implementation.cache_tag`).  The Cygwin release is part of the
+  name, so after a Cygwin update rebuild.
+- Extension modules are DLLs: data imported from the Python DLL is not
+  a link-time constant, so the type objects use
+  `PyVarObject_HEAD_INIT(NULL, 0)` and get `ob_type` from
+  `PyType_Ready()` in the module init (keep this for new types).
+- No SysV shared memory unless the `cygserver` service runs: `shmget`
+  fails with ENOSYS, the X server (XWin, Xvfb) disables MIT-SHM, and
+  the application falls back to plain XImages (`graphics.py`
+  `check_for_shm_images`).
+- The URW Type 1 fonts are in `/usr/share/X11/fonts/urw-fonts`
+  (in `config.font_path`).
+- Font size on denser screens: XWin reports the real screen dpi
+  (e.g. 144 at Windows' 150% scaling), but Cygwin's
+  `/etc/X11/Xresources` pins `Xft.dpi: 96`.  Tk (built with Xft)
+  converts font sizes to points with the real dpi and Xft renders
+  the points at `Xft.dpi`, so every Tk font comes out at 96/dpi of
+  its size.  Override it in `~/.Xresources` (loaded after the system
+  file by `startxwin`), e.g. `Xft.dpi: 144`.  Independently,
+  `tkutils.scale_named_fonts` (called at startup) scales Tk's
+  pixel-sized named fonts (TkDefaultFont etc., -12 px on X11, used by
+  the ttk widgets of Tk's file dialog and not reachable through X
+  resources) by dpi/96 on screens from ~115 dpi; 96-100 dpi servers,
+  Xvfb's default included, are unaffected.
+- Run under XWin (`startxwin`, `DISPLAY=:0`).  Tk on Cygwin does not
+  terminate on SIGTERM (a plain tkinter app neither); use SIGKILL to
+  stop a hung instance.
+
 numpy may be installed on the dev host but is **not** a dependency —
 the application's only third-party import is PIL (verified by an
 import sweep of `src/`; see the comment in `collect-app-dir`). Do not

@@ -53,6 +53,11 @@ def build_lib():
     pattern = os.path.join(build_root(), 'lib.*-' + version)
     candidates = sorted(glob.glob(pattern))
     if not candidates:
+        # setuptools names it lib.<platform>-cpython-XY (e.g. Cygwin)
+        pattern = os.path.join(build_root(),
+                               'lib.*-' + sys.implementation.cache_tag)
+        candidates = sorted(glob.glob(pattern))
+    if not candidates:
         pattern = os.path.join(build_root(), 'lib.*-2.7')
         candidates = sorted(glob.glob(pattern))
     if not candidates:

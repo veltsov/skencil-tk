@@ -368,7 +368,10 @@ if sys.argv[1] == 'build':
     # other interpreters)
     import glob, compileall
     version = '%d.%d' % sys.version_info[:2]
-    for libdir in glob.glob('build/lib.*-' + version):
+    # lib.<platform>-X.Y (distutils) or lib.<platform>-cpython-XY
+    # (setuptools, used where distutils is gone, e.g. python 3.12)
+    for libdir in (glob.glob('build/lib.*-' + version)
+                   + glob.glob('build/lib.*-' + sys.implementation.cache_tag)):
         compileall.compile_dir(libdir)
     
         

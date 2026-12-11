@@ -165,7 +165,7 @@ image_dealloc(PaxImageObject *self)
 }
 
 PyTypeObject PaxImageType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)			/*ob_size*/
+	PyVarObject_HEAD_INIT(NULL, 0)			/*ob_size*/
 	"PaxXImage",		/*tp_name*/
 	sizeof(PaxImageObject),	/*tp_size*/
 	0,			/*tp_itemsize*/

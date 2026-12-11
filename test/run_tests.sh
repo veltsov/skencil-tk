@@ -29,7 +29,7 @@ if [ "$1" = "--record" ]; then
         # whether) the master branch is currently checked out
         git worktree add --detach "$WORKTREE" master
     fi
-    if [ ! -d "$WORKTREE"/build/lib.linux* ]; then
+    if ! ls -d "$WORKTREE"/build/lib.* >/dev/null 2>&1; then
         echo "Building baseline (this may take a while)..."
         (cd "$WORKTREE" && $PYTHON setup.py build)
     fi

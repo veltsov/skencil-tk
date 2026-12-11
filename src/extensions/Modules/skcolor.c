@@ -80,7 +80,7 @@ SKColor_FromRGB(double red, double green, double blue)
     self = free_list;
     free_list = (SKColorObject *)(Py_TYPE(free_list));
     Py_SET_TYPE(self, &SKColorType);
-    _Py_NewReference(self);
+    _Py_NewReference((PyObject *)self);
 #else
     self = PyObject_New(SKColorObject, &SKColorType);
     if (!self)
@@ -275,7 +275,7 @@ skcolor_richcompare(PyObject * v, PyObject * w, int op)
 }
 
 PyTypeObject SKColorType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"skcolor",
 	sizeof(SKColorObject),
 	0,
@@ -747,7 +747,7 @@ skvisual_getattr(PyObject * self, char * name)
 
 
 PyTypeObject SKVisualType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"skvisual",
 	sizeof(SKVisualObject),
 	0,

@@ -358,7 +358,7 @@ sktrafo_richcompare(PyObject * v, PyObject * w, int op)
 }
 
 PyTypeObject SKTrafoType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"sktrafo",
 	sizeof(SKTrafoObject),
 	0,

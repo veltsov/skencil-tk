@@ -504,7 +504,7 @@ Dealloc(PaxGCObject *self)
 
 PyTypeObject PaxGCType =
 {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)			/*ob_size*/
+	PyVarObject_HEAD_INIT(NULL, 0)			/*ob_size*/
 	"PaxGC",		/*tp_name*/
 	sizeof(PaxGCObject),	/*tp_size*/
 	0,			/*tp_itemsize*/

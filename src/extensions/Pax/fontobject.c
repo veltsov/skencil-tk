@@ -275,7 +275,7 @@ Dealloc(PaxFontObject *self)
 }
 
 PyTypeObject PaxFontType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)			/*ob_size*/
+	PyVarObject_HEAD_INIT(NULL, 0)			/*ob_size*/
 	"PaxFont",		/*tp_name*/
 	sizeof(PaxFontObject),	/*tp_size*/
 	0,			/*tp_itemsize*/

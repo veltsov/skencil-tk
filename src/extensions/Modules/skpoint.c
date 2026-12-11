@@ -497,7 +497,7 @@ skpoint_richcompare(PyObject * v, PyObject * w, int op)
 }
 
 PyTypeObject SKPointType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"skpoint",
 	sizeof(SKPointObject),
 	0,

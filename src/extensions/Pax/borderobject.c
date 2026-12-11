@@ -228,7 +228,7 @@ paxborder_getattr(PyObject * self, char * name)
 
 PyTypeObject PaxBorderType =
 {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)				/*ob_size*/
+	PyVarObject_HEAD_INIT(NULL, 0)				/*ob_size*/
 	"PaxBorder",			/*tp_name*/
 	sizeof(PaxBorderObject),	/*tp_size*/
 	0,				/*tp_itemsize*/

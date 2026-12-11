@@ -768,7 +768,7 @@ filter_readlines(PyObject *self, PyObject *args)
 	    }
 	    else {
 		/* Grow the big buffer */
-		if (_PyBytes_Resize(big_buffer, buffersize) < 0)
+		if (_PyBytes_Resize(&big_buffer, buffersize) < 0)
 		    goto error;
 		buffer = PyBytes_AS_STRING(big_buffer);
 	    }
@@ -945,7 +945,22 @@ filter_getattr(PyObject * self, char * name)
 	return result;
     PyErr_Clear();
 
-    return SKMember_Get((char *)self, filter_memberlist, name);
+    result = SKMember_Get((char *)self, filter_memberlist, name);
+    if (result != NULL)
+	return result;
+    PyErr_Clear();
+
+    /* the generic attributes (__class__ etc.): e.g. isinstance() with
+       an ABC such as os.PathLike, which newer PIL applies to the file
+       objects passed to Image.save/open, reads __class__ */
+    {
+	PyObject * pyname = PyUnicode_FromString(name);
+	if (pyname == NULL)
+	    return NULL;
+	result = PyObject_GenericGetAttr(self, pyname);
+	Py_DECREF(pyname);
+    }
+    return result;
 }
 
 
@@ -963,7 +978,7 @@ filter_setattr(PyObject * self, char * name, PyObject * v)
 
 
 PyTypeObject FilterType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"filter",
 	sizeof(FilterObject),
 	0,

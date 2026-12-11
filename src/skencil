@@ -24,8 +24,15 @@
 import sys
 import platform
 
-sys.path.insert(0, sys.path[0] + '/../lib.linux-%s-%d.%d' %
-                (platform.machine(), sys.version_info[0], sys.version_info[1]))
+# the build tree next to build/scripts-X.Y: lib.<platform>-X.Y
+# (distutils) or lib.<platform>-cpython-XY (setuptools, e.g. Cygwin)
+import os, sysconfig
+for _tag in ('%d.%d' % sys.version_info[:2], sys.implementation.cache_tag):
+    _libdir = os.path.join(sys.path[0], '..',
+                           'lib.%s-%s' % (sysconfig.get_platform(), _tag))
+    if os.path.isdir(_libdir):
+        break
+sys.path.insert(0, _libdir)
 import Sketch
 from Sketch.Base import config, main
 

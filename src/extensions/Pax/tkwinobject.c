@@ -867,7 +867,7 @@ tkwin_richcompare(PyObject * self, PyObject * other, int op)
 }
 
 PyTypeObject TkWinType = {
-    PyVarObject_HEAD_INIT(&PyType_Type, 0)
+    PyVarObject_HEAD_INIT(NULL, 0)
     "tkwin",
     sizeof(TkWinObject),
     0,

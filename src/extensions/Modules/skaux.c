@@ -370,7 +370,7 @@ static PyMappingMethods SKCache_as_mapping = {
 
 
 PyTypeObject SKCacheType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"SKCache",
 	sizeof(SKCacheObject),
 	0,

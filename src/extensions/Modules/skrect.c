@@ -88,7 +88,7 @@ SKRect_FromDouble(double left, double bottom, double right, double top)
     self = free_list;
     free_list = (SKRectObject *)(Py_TYPE(free_list));
     Py_SET_TYPE(self, &SKRectType);
-    _Py_NewReference(self);
+    _Py_NewReference((PyObject *)self);
 #else
     self = PyObject_New(SKRectObject, &SKRectType);
     if (self == NULL)
@@ -473,7 +473,7 @@ skrect_richcompare(PyObject * v, PyObject * w, int op)
 }
 
 PyTypeObject SKRectType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"skrect",
 	sizeof(SKRectObject),
 	0,

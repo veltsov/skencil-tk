@@ -1707,7 +1707,9 @@ def check_for_shm_images(widget):
     try:
         img = widget.ShmCheckExtension()
     except RuntimeError as exc:
-        print("Exception in ShmCheckExtension:", exc)
+        # an ordinary condition, not an error: e.g. no SysV shared
+        # memory (Cygwin without cygserver: ENOSYS) or a remote display
+        warn(INTERNAL, 'shared memory images unavailable: %s', exc)
         img = None
     if img is not None:
         if img.depth not in (15, 16, 24, 32, 8):

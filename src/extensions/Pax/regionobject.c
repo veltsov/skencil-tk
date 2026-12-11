@@ -185,7 +185,7 @@ region_dealloc(PaxRegionObject  *self)
 
 
 PyTypeObject PaxRegionType  = {
-    PyVarObject_HEAD_INIT(&PyType_Type, 0)			/*ob_size*/
+    PyVarObject_HEAD_INIT(NULL, 0)			/*ob_size*/
 	"PaxRegion" ,		/*tp_name*/
 	sizeof(PaxRegionObject),	/*tp_size*/
 	0,			/*tp_itemsize*/

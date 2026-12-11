@@ -36,6 +36,37 @@ def set_ui_font(widget, font_name):
         widget.tk.call('option', 'add', '*font', font_name)
 
 
+def scale_named_fonts(widget):
+    """
+    Makes Tk's standard named fonts (TkDefaultFont, TkTextFont, ...)
+    follow the screen resolution.
+
+    On X11 Tk defines them in pixels (e.g. -12), sized for 96 dpi, so
+    on a denser screen they come out too small; neither X resources
+    nor the X server's dpi setting reach them, and the ttk widgets
+    (e.g. of Tk's own file dialog) take their font only from them.
+    Pixel sizes are scaled by the screen's dpi relative to 96, and
+    only on clearly denser screens (from ~115 dpi): the usual 96-100
+    dpi servers, Xvfb's default 100 dpi of the screenshot tests
+    included, keep the fonts unchanged.
+
+    (With Tk's Xft fonts the rendered size also depends on the Xft.dpi
+    X resource, which should match the screen; Cygwin's default
+    /etc/X11/Xresources pins it to 96.)
+    """
+    tk = widget.tk
+    factor = float(tk.call('tk', 'scaling')) * 72.0 / 96.0
+    if factor < 1.2:
+        return
+    for name in tk.splitlist(tk.call('font', 'names')):
+        if not name.startswith('Tk'):
+            continue
+        size = int(tk.call('font', 'configure', name, '-size'))
+        if size < 0:
+            tk.call('font', 'configure', name, '-size',
+                    -int(round(-size * factor)))
+
+
 ##################################################
 # Colors routines
 ##################################################

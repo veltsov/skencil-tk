@@ -2155,7 +2155,7 @@ curve_richcompare(PyObject * v, PyObject * w, int op)
 }
 
 PyTypeObject SKCurveType = {
-    PyVarObject_HEAD_INIT(&PyType_Type, 0)
+    PyVarObject_HEAD_INIT(NULL, 0)
     "SKCurveObject",
     sizeof(SKCurveObject),
     0,

@@ -63,7 +63,9 @@ fontmetric_dir = resource_dir + '/Fontmetrics'
 # directories. (non-existing dirs are automatically removed)
 font_path = ['/usr/X11R6/lib/X11/fonts/Type1', '/usr/share/fonts/X11/Type1',
 	     '/usr/share/ghostscript/fonts',
-	     '/usr/lib/ghostscript/fonts','/usr/share/fonts/type1/gsfonts']
+	     '/usr/lib/ghostscript/fonts','/usr/share/fonts/type1/gsfonts',
+	     # Cygwin (urw-base35-fonts-legacy)
+	     '/usr/share/X11/fonts/urw-fonts']
 
 
 # List of directories, where Sketch searches for resource files like

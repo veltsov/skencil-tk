@@ -387,7 +387,7 @@ static void pixmap_dealloc(PaxPixmapObject *self)
 }
 
 PyTypeObject PaxPixmapType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)			/*ob_size*/
+	PyVarObject_HEAD_INIT(NULL, 0)			/*ob_size*/
 	"PaxPixmap",		/*tp_name*/
 	sizeof(PaxPixmapObject),/*tp_size*/
 	0,			/*tp_itemsize*/

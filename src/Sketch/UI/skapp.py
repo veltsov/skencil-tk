@@ -111,6 +111,7 @@ class TkApplication:
         # module did (tkinter.py sets wantobjects to 1 by default)
         self.root.tk.wantobjects(0)
 
+        tkutils.scale_named_fonts(self.root)
         tkutils.set_ui_font(self.root, config.preferences.ui_font)
         tkutils.set_ui_colors(self.root, config.preferences.ui_color_scheme)
         

@@ -612,7 +612,7 @@ binfile_setattr(PyObject * self, char * name, PyObject * v)
 
 
 PyTypeObject BinaryInputType = {
-	PyVarObject_HEAD_INIT(&PyType_Type, 0)
+	PyVarObject_HEAD_INIT(NULL, 0)
 	"binaryinput",
 	sizeof(BinaryInputObject),
 	0,
