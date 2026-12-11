@@ -39,7 +39,9 @@ def colorize(img, fg, fr, fb):
         red, green, blue = data[i:i+3]
         data[i:i+3] = [byte(fr*red), byte(fg*green), byte(fb*blue)]
 
-    q_image.im.putpalette('RGB', bytes(data))
+    # public Image API: the core im.putpalette() changed its signature
+    # in newer Pillow (it now also takes the palette mode)
+    q_image.putpalette(bytes(data), 'RGB')
     return q_image
         
 def highlight(img):
