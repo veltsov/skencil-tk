@@ -163,6 +163,31 @@ def gs_rasterize(src, png, dpi=100):
                           stderr=subprocess.PIPE)
 
 
+# The tools that may be native Windows programs under Cygwin (inkscape,
+# MiKTeX's latex and dvisvgm) do not understand Cygwin paths: they run
+# in the directory of their input and get bare file names (as the
+# latextext plugin does), which works on Linux as well.
+
+def inkscape_png(svgfile, png):
+    """Rasterize SVGFILE to PNG with Inkscape (100 dpi, the page area,
+    a white background)."""
+    dir, name = os.path.split(os.path.abspath(svgfile))
+    tmp = '.inkscape-%d.png' % os.getpid()
+    try:
+        subprocess.check_call(['inkscape', name, '--export-type=png',
+                               '--export-dpi=100', '--export-area-page',
+                               '--export-background=white',
+                               '--export-background-opacity=1',
+                               '--export-filename=' + tmp],
+                              cwd=dir, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE)
+        shutil.move(os.path.join(dir, tmp), png)
+    finally:
+        if os.path.exists(os.path.join(dir, tmp)):
+            os.remove(os.path.join(dir, tmp))
+    return png
+
+
 # ---------------------------------------------------------- comparisons
 
 def normalize_text(text):

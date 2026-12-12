@@ -40,7 +40,9 @@ def _shim_path():
         except OSError:
             continue
         for name in entries:
-            if name in MISSING or name in linked:
+            # e.g. MiKTeX's pdflatex.exe under Cygwin
+            base = name[:-4] if name.lower().endswith('.exe') else name
+            if base in MISSING or name in linked:
                 continue
             path = os.path.join(dir_, name)
             if not os.path.isfile(path) or not os.access(path, os.X_OK):

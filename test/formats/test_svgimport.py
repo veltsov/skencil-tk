@@ -62,13 +62,7 @@ def render_imported(svgfile, kind, **options):
 
 
 def render_inkscape(svgfile, png):
-    subprocess.check_call(['inkscape', svgfile, '--export-type=png',
-                           '--export-dpi=100', '--export-area-page',
-                           '--export-background=white',
-                           '--export-background-opacity=1',
-                           '--export-filename=' + png],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    return png
+    return testsupport.inkscape_png(svgfile, png)
 
 
 def compare_with_inkscape(svgfile, kind, max_diff = DEFAULT_MAX_DIFF,
@@ -127,11 +121,14 @@ def test_round_trip(name, flavour):
 @pytest.mark.parametrize('name', ['oms.eps', 'prefactor_vs_pressure.eps'])
 def test_dvisvgm_eps(name):
     """EPS files (Grace, MATLAB) converted by dvisvgm."""
-    out = testsupport.output_path('svgimport', os.path.splitext(name)[0]
-                                  + '-dvisvgm.svg')
-    subprocess.check_call(['dvisvgm', '-E', '--no-fonts', '-o', out,
-                           testsupport.data_path(name)],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # bare names in the output directory (see testsupport.inkscape_png)
+    dir = testsupport.output_dir('svgimport')
+    shutil.copyfile(testsupport.data_path(name), os.path.join(dir, name))
+    base = os.path.splitext(name)[0] + '-dvisvgm.svg'
+    subprocess.check_call(['dvisvgm', '-E', '--no-fonts', '-o', base, name],
+                          cwd=dir, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE)
+    out = os.path.join(dir, base)
     doc = compare_with_inkscape(out, 'svgimport')
     assert not doc.meta.load_messages
 
@@ -177,10 +174,9 @@ def latex_outputs():
 
 
 def dvisvgm(dir, args, out):
-    out = os.path.join(dir, out)
     subprocess.check_call(['dvisvgm'] + args + ['-o', out], cwd = dir,
                           stdout = subprocess.PIPE, stderr = subprocess.PIPE)
-    return out
+    return os.path.join(dir, out)
 
 
 @pytest.mark.skipif(not (have_dvisvgm and have_inkscape and have_latex),

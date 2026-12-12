@@ -1372,36 +1372,35 @@ class SVGSaver:
         filename = data.Filename()
         tempdir = tempfile.mkdtemp(prefix = 'skencil-svg-')
         try:
+            # The converters run in tempdir and get bare file names (a
+            # copy of the EPS file there): a native Windows program
+            # (e.g. MiKTeX's dvisvgm, Inkscape) called from Cygwin does
+            # not understand Cygwin paths, but inherits the directory.
+            shutil.copyfile(filename, os.path.join(tempdir, 'eps.eps'))
+            def convert(command, output, timeout = 120):
+                result = subprocess.run(command, cwd = tempdir,
+                                        stdout = subprocess.PIPE,
+                                        stderr = subprocess.PIPE,
+                                        timeout = timeout)
+                return result.returncode == 0 \
+                       and os.path.exists(os.path.join(tempdir, output))
             out = os.path.join(tempdir, 'eps.svg')
             dvisvgm = shutil.which('dvisvgm')
             ok = False
             if dvisvgm:
-                result = subprocess.run([dvisvgm, '-E', '--no-fonts',
-                                         '-o', out, filename],
-                                        stdout = subprocess.PIPE,
-                                        stderr = subprocess.PIPE,
-                                        timeout = 120)
-                ok = result.returncode == 0 and os.path.exists(out)
+                ok = convert([dvisvgm, '-E', '--no-fonts',
+                              '-o', 'eps.svg', 'eps.eps'], 'eps.svg')
             pdftocairo = shutil.which('pdftocairo')
             if not ok and pdftocairo:
                 # ghostscript's PDF through poppler's SVG output (no
                 # object streams: see psimport's gs())
-                pdf = os.path.join(tempdir, 'eps.pdf')
-                result = subprocess.run(util.gs_command(
-                                            ['-sDEVICE=pdfwrite',
-                                             '-dWriteObjStms=false',
-                                             '-dEPSCrop',
-                                             '-sOutputFile=' + pdf,
-                                             filename]),
-                                        stdout = subprocess.PIPE,
-                                        stderr = subprocess.PIPE,
-                                        timeout = 120)
-                if result.returncode == 0 and os.path.exists(pdf):
-                    result = subprocess.run([pdftocairo, '-svg', pdf, out],
-                                            stdout = subprocess.PIPE,
-                                            stderr = subprocess.PIPE,
-                                            timeout = 120)
-                    ok = result.returncode == 0 and os.path.exists(out)
+                if convert(util.gs_command(['-sDEVICE=pdfwrite',
+                                            '-dWriteObjStms=false',
+                                            '-dEPSCrop',
+                                            '-sOutputFile=eps.pdf',
+                                            'eps.eps']), 'eps.pdf'):
+                    ok = convert([pdftocairo, '-svg', 'eps.pdf', 'eps.svg'],
+                                 'eps.svg')
             if not ok:
                 # inkscape's EPS import loses clipped lines
                 ink = shutil.which('inkscape')
@@ -1409,11 +1408,9 @@ class SVGSaver:
                     raise SketchError(_("neither dvisvgm, ghostscript with "
                                         "pdftocairo nor inkscape can "
                                         "convert the file"))
-                subprocess.run([ink, filename, '--export-type=svg',
-                                '--export-plain-svg',
-                                '--export-filename=' + out],
-                               stdout = subprocess.PIPE,
-                               stderr = subprocess.PIPE, timeout = 300)
+                convert([ink, 'eps.eps', '--export-type=svg',
+                         '--export-plain-svg', '--export-filename=eps.svg'],
+                        'eps.svg', timeout = 300)
                 if not os.path.exists(out):
                     raise SketchError(_("conversion failed"))
             tree = ET.parse(out)

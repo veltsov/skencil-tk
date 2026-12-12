@@ -287,8 +287,12 @@ class TextConverter:
             ET.ElementTree(root).write(infile, encoding = 'utf-8',
                                        xml_declaration = True)
             try:
-                subprocess.run([inkscape_command(), '-T', '-o', outfile,
-                                infile], stdout = subprocess.DEVNULL,
+                # bare file names in the temporary directory: a native
+                # Windows Inkscape called from Cygwin does not
+                # understand Cygwin paths, but inherits the directory
+                subprocess.run([inkscape_command(), '-T', '-o', 'paths.svg',
+                                'text.svg'], cwd = tmpdir,
+                               stdout = subprocess.DEVNULL,
                                stderr = subprocess.DEVNULL,
                                timeout = INKSCAPE_TIMEOUT, check = True)
                 result = tree.parse(open(outfile, 'rb').read())

@@ -94,14 +94,8 @@ def rasterize_ps(name, width, height):
 
 
 def rasterize_svg(svgfile):
-    png = os.path.splitext(svgfile)[0] + '.png'
-    subprocess.check_call(['inkscape', svgfile, '--export-type=png',
-                           '--export-dpi=100', '--export-area-page',
-                           '--export-background=white',
-                           '--export-background-opacity=1',
-                           '--export-filename=' + png],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    return png
+    return testsupport.inkscape_png(svgfile,
+                                    os.path.splitext(svgfile)[0] + '.png')
 
 
 def difference(png_a, png_b, scale=4, tol=40):
