@@ -146,7 +146,8 @@ def sk2ps(infile, outfile, embed_fonts=0):
 # The ghostscript options of the application (Sketch.Lib.util.GS_OPTIONS),
 # repeated here rather than imported: the tests also run against the
 # older build of the baseline revision (--record), which may lack it.
-GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS']
+GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS',
+              '-dAutoRotatePages=/None']
 
 
 def gs_command(args):

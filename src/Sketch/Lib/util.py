@@ -94,8 +94,13 @@ def ghostscript_command():
 # registered under a second name (`/X findfont /Y exch definefont',
 # as e.g. Grace's EPS output does) fails with /invalidaccess in
 # definefont, while with -dNOPLATFONTS definefont copies the
-# read-only font dictionary first.
-GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS']
+# read-only font dictionary first.  -dAutoRotatePages=/None: pdfwrite
+# (and ps2write) rotate a page (/Rotate 90) when most of its text runs
+# vertically or diagonally (e.g. tests/entropy.sk exported to PDF came
+# out rotated), and poppler honours /Rotate; Skencil never wants
+# that.  Other devices ignore the switch.
+GS_OPTIONS = ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dNOPLATFONTS',
+              '-dAutoRotatePages=/None']
 
 
 def gs_command(args, common = True):

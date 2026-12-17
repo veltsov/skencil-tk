@@ -58,6 +58,7 @@ def test_gs_command_common_options(monkeypatch):
         ['/opt/gs/bin/skgs'] + util.GS_OPTIONS + ['-sDEVICE=png16m']
     assert util.gs_command(['-v'], common=False) == ['/opt/gs/bin/skgs', '-v']
     assert '-dNOPLATFONTS' in util.GS_OPTIONS
+    assert '-dAutoRotatePages=/None' in util.GS_OPTIONS
     # the tests rasterize with the same options
     assert testsupport.GS_OPTIONS == util.GS_OPTIONS
 
