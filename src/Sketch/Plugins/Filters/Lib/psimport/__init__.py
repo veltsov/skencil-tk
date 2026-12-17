@@ -209,11 +209,8 @@ class Source:
         if urx <= llx or ury <= lly:
             raise SketchLoadError(_("the EPS file has an empty bounding "
                                     "box"))
-        self.gs(['-dDEVICEWIDTHPOINTS=%g' % (urx - llx),
-                 '-dDEVICEHEIGHTPOINTS=%g' % (ury - lly), '-dFIXEDMEDIA',
-                 '-c', '<</Install {%g %g translate}>> setpagedevice'
-                 % (-llx, -lly),
-                 '-f', filename, '-c', 'showpage'], 'ghostscript')
+        self.gs(util.eps_page_args(info.BoundingBox, filename),
+                'ghostscript')
 
     def ps_to_pdf(self, filename):
         self.gs([filename], 'ghostscript')

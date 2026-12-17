@@ -14,7 +14,8 @@ of an EPS with a TIFF/WMF preview) only declares the package
    `util.ghostscript_command()`).  EPS likewise:
    - the page is the bounding box from `dscparser` (also a trailing
      `(atend)` one, which `-dEPSCrop` ignores);
-   - translated by an `/Install` procedure;
+   - translated by an `/Install` procedure, the page size fixed
+     (`util.eps_page_args`, also used by the SVG export of EPS);
    - an EPS with a binary header is cut to its PostScript section first.
 
    `pdfinfo` gives the page sizes.

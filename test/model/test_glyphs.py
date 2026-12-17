@@ -359,3 +359,38 @@ def test_space_encodes_as_32():
     sk = testsupport.sketch()
     font = sk.GetFont('Times-Roman')
     assert font.EncodedText(font.TextGids('a b')) == b'a b'
+
+
+def test_math_font_glyphs_at_control_codes():
+    # TeX math fonts have real glyphs at 10 and 13 (MTMI: Omega,
+    # gamma), not the reserved control glyphs; saving keeps the bytes
+    sk = testsupport.sketch()
+    from Sketch.Graphics import font as font_module
+    import pytest
+    if 'MTMI' not in font_module.fontmap:
+        pytest.skip('font MTMI not installed')
+    font = sk.GetFont('MTMI')
+    gids = font.TextGids(b'\r\n\x0b')
+    assert [font.GlyphName(gid) for gid in gids] \
+        == ['gamma', 'Omega', 'alpha']
+    assert all(font.GetOutline(gid) for gid in gids)
+    assert font.EncodedText(gids) == b'\r\n\x0b'
+    # code 10 has the metrics of Omega (the newline glyph has none)
+    llx, lly, urx, ury = font.TextBoundingBox(gids[1:2], 1000)
+    assert urx - llx > 500 and ury - lly > 500
+
+
+def test_control_glyphs_have_no_outline():
+    # a text with a newline keeps its other glyphs when converted to
+    # curves (Paths, AsBezier; SVG export of plain text)
+    sk = testsupport.sketch()
+    from Sketch.Graphics import font as font_module
+    font = sk.GetFont('Times-Roman')
+    gids = font.TextGids(b'A\n')
+    assert gids[1] == font_module.NEWLINE_GID
+    assert font.GetOutline(font_module.NEWLINE_GID) == ()
+    assert font.GetOutline(font_module.CARRIAGE_RETURN_GID) == ()
+    assert font.EncodedText(gids) == b'A\n'
+    text = make_text(gids)
+    assert len(text.Paths()) == len(font.GetOutline(gids[0]))
+    assert len(text.AsBezier().GetObjects()) == 1

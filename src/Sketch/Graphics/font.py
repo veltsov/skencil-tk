@@ -393,9 +393,12 @@ class Font:
         self.code_to_gid = [glyph_registry.index(name)
                             for name in self.encoding]
         # control codes that occur in historical .sk files map to the
-        # reserved control glyphs (see devdocs/glyph-text.md)
-        self.code_to_gid[0x0A] = NEWLINE_GID
-        self.code_to_gid[0x0D] = CARRIAGE_RETURN_GID
+        # reserved control glyphs (see devdocs/glyph-text.md), unless
+        # the font has a real glyph there (TeX math fonts: Omega and
+        # gamma at 10 and 13 in MTMI)
+        for code, gid in ((0x0A, NEWLINE_GID), (0x0D, CARRIAGE_RETURN_GID)):
+            if self.encoding[code] == encoding.notdef:
+                self.code_to_gid[code] = gid
         # a glyph with several codes (space at 32 and 160 in the
         # iso_latin_1 table) maps to the lowest one
         self.gid_to_code = dict(
@@ -569,6 +572,10 @@ class Font:
             self.outlines = {}
         char_name = glyph_registry.name(gid)
         outline = self.outlines.get(char_name)
+        if outline is None and char_name not in self.char_strings:
+            # a glyph the font does not have, e.g. the reserved
+            # control glyphs (newline): no outline
+            return ()
         if outline is None:
             self.cs_interp.execute(self.char_strings[char_name])
             outline = convert_outline(self.cs_interp.paths)

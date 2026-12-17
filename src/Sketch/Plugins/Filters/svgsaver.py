@@ -1393,14 +1393,20 @@ class SVGSaver:
             pdftocairo = shutil.which('pdftocairo')
             if not ok and pdftocairo:
                 # ghostscript's PDF through poppler's SVG output (no
-                # object streams: see psimport's gs())
-                if convert(util.gs_command(['-sDEVICE=pdfwrite',
-                                            '-dWriteObjStms=false',
-                                            '-dEPSCrop',
-                                            '-sOutputFile=eps.pdf',
-                                            'eps.eps']), 'eps.pdf'):
-                    ok = convert([pdftocairo, '-svg', 'eps.pdf', 'eps.svg'],
-                                 'eps.svg')
+                # object streams: see psimport's gs()).  The page is
+                # the bounding box (-dEPSCrop gives a Letter page for
+                # a trailing bounding box and for e.g. ImageMagick's
+                # EPS files); only its first page, as eps_page_args
+                # may add an empty one.
+                llx, lly = data.Start()
+                w, h = data.Size()
+                if convert(util.gs_command(
+                        ['-sDEVICE=pdfwrite', '-dWriteObjStms=false',
+                         '-sOutputFile=eps.pdf']
+                        + util.eps_page_args((llx, lly, llx + w, lly + h),
+                                             'eps.eps')), 'eps.pdf'):
+                    ok = convert([pdftocairo, '-svg', '-f', '1', '-l', '1',
+                                  'eps.pdf', 'eps.svg'], 'eps.svg')
             if not ok:
                 # inkscape's EPS import loses clipped lines
                 ink = shutil.which('inkscape')

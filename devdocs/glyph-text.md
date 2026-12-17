@@ -91,8 +91,13 @@ exist because historical `.sk` files contain `\n`/`\r` bytes inside
 quoted `txt()`/`pt()` strings (e.g. multi-line text saved by old
 versions).  On load, those codes map to the reserved gids; on save they
 map back, so byte-compatibility with existing files is preserved.
+This applies only to fonts that have no glyph at those codes: TeX math
+fonts do (MTMI has `Omega` at 10 and `gamma` at 13, used by LaTeX
+objects), and there the codes are the font's own glyphs.
 `InternalPathText.DrawShape` skips them, as it skipped the byte
-characters before.  All other C0 control bytes map to notdef.
+characters before; `Font.GetOutline` returns no paths for them (nor
+for any other glyph the font lacks).  All other C0 control bytes map
+to notdef.
 
 ## Serialization form
 

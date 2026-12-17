@@ -337,3 +337,69 @@ def test_eps_nested_clips(converter, monkeypatch):
     ref = rasterize_ps(name, *page_size(svgfile))
     frac = difference(rasterize_svg(svgfile), ref)
     assert frac <= DEFAULT_MAX_DIFF, frac
+
+
+# EPS files whose page -dEPSCrop gets wrong (a Letter page): a trailing
+# bounding box (as Grace writes), and a file that sets its own page
+# size (as ImageMagick's EPS output effectively does).  Both are off
+# the origin, to check the translation.
+EPS_PAGE_BODY = b'''0.2 0.3 0.8 setrgbcolor 20 10 120 80 rectfill
+1 0.6 0 setrgbcolor 20 45 120 10 rectfill
+0 setgray 3 setlinewidth 20 10 moveto 140 90 lineto stroke
+showpage
+'''
+
+EPS_PAGE_FILES = {
+    'atend': b'%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: (atend)\n'
+             b'%%EndComments\n' + EPS_PAGE_BODY
+             + b'%%Trailer\n%%BoundingBox: 20 10 140 90\n%%EOF\n',
+    'pagesize': b'%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 20 10 140 90\n'
+                b'%%EndComments\n'
+                b'<< /PageSize [612 792] >> setpagedevice\n'
+                + EPS_PAGE_BODY + b'%%EOF\n',
+}
+
+
+def eps_page_fixture(kind):
+    dir = testsupport.output_dir('svg-eps')
+    with open(os.path.join(dir, 'page-%s.eps' % kind), 'wb') as f:
+        f.write(EPS_PAGE_FILES[kind])
+    name = os.path.join(dir, 'epspage-%s.sk' % kind)
+    with open(name, 'w') as f:
+        f.write("##Sketch 1 2\ndocument()\nlayout((300,200),0)\n"
+                "layer('base',1,1,0,0,(0,0,0))\n"
+                "eps((1.5,0,0,1.5,30,20),'page-%s.eps')\n" % kind)
+    return name
+
+
+@pytest.mark.skipif(not have_inkscape, reason='inkscape not installed')
+@pytest.mark.parametrize('kind', sorted(EPS_PAGE_FILES))
+def test_eps_page_is_bounding_box(kind, monkeypatch):
+    # the ghostscript + pdftocairo conversion (without dvisvgm)
+    if not shutil.which('pdftocairo'):
+        pytest.skip('pdftocairo not installed')
+    name = eps_page_fixture(kind)
+    which = shutil.which
+    monkeypatch.setattr(shutil, 'which', lambda cmd, *args:
+                        None if cmd == 'dvisvgm' else which(cmd, *args))
+    svgfile = export(name, 'plain', suffix='-pdftocairo')
+    monkeypatch.undo()
+    root = parse(svgfile)
+    assert not root.findall('.//%simage' % SVG)
+    # the same drawing; the PostScript output of the page size file
+    # is blank (its setpagedevice in the embedded EPS)
+    ref = rasterize_ps(eps_page_fixture('atend'), *page_size(svgfile))
+    frac = difference(rasterize_svg(svgfile), ref)
+    assert frac <= DEFAULT_MAX_DIFF, frac
+
+
+def test_text_with_newline_has_outlines():
+    # the reserved newline glyph has no outline; the text is kept
+    dir = testsupport.output_dir('svg-eps')
+    name = os.path.join(dir, 'newline.sk')
+    with open(name, 'w') as f:
+        f.write("##Sketch 1 2\ndocument()\nlayout((300,200),0)\n"
+                "layer('L',1,1,0,0,(0,0,0))\nfp((0,0,0))\nle()\n"
+                "Fn('Times-Roman')\nFs(60)\ntxt('A\\n',(50,100))\n")
+    root = parse(export(name, 'plain'))
+    assert root.findall('.//%spath' % SVG)

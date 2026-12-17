@@ -138,6 +138,25 @@ def run_gs_output(args, common = True):
     return po.returncode, (out + err).decode('utf-8', 'replace')
 
 
+def eps_page_args(bbox, filename):
+    """Return the ghostscript arguments that draw the EPS file FILENAME
+    on a page of the size of its bounding box BBOX (llx, lly, urx, ury)
+    with the box's lower left corner at the origin.  Unlike -dEPSCrop
+    this also works with a trailing (atend) bounding box.  The page
+    size is fixed (-dFIXEDMEDIA): the file cannot set another one (as
+    e.g. ImageMagick's EPS output does, which then got a Letter page).
+    The translation is an /Install procedure, so it survives
+    initgraphics and setpagedevice in the file.  The final showpage
+    covers files without one; for files with one, it adds an empty
+    second page."""
+    llx, lly, urx, ury = bbox
+    return ['-dDEVICEWIDTHPOINTS=%g' % (urx - llx),
+            '-dDEVICEHEIGHTPOINTS=%g' % (ury - lly), '-dFIXEDMEDIA',
+            '-c', '<</Install {%g %g translate}>> setpagedevice'
+            % (-llx, -lly),
+            '-f', filename, '-c', 'showpage']
+
+
 # Return the pwd entry for the current user in the format of
 # pwd.getpwuid.
 def get_pwd():

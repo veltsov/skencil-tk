@@ -137,8 +137,11 @@ preamble reference survive, position and size may be somewhat off.
 ### EPS
 
 `eps=0`: converted to SVG with `dvisvgm -E --no-fonts`; without
-dvisvgm, ghostscript's PDF (`pdfwrite -dEPSCrop`) through `pdftocairo
--svg`; inkscape last (its EPS import loses clipped lines).  The
+dvisvgm, ghostscript's PDF through `pdftocairo -svg`, its page the EPS
+bounding box (`util.eps_page_args`, shared with PS import: fixed page
+size and an `/Install` translation, as `-dEPSCrop` gives a Letter page
+for a trailing `(atend)` bounding box and for e.g. ImageMagick's EPS
+files); inkscape last (its EPS import loses clipped lines).  The
 converter's viewBox is mapped onto the EPS bounding box, ids prefixed,
 clipped to the bounding box like `skeps`.  dvisvgm writes nested
 clips as chains (a `clipPath` with a `clip-path` of its own), which
