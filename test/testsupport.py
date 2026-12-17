@@ -155,13 +155,28 @@ def gs_command(args):
     return [os.environ.get('GS') or 'gs'] + GS_OPTIONS + list(args)
 
 
+def gs_env():
+    """The environment of the ghostscript runs of the tests: the fonts
+    of the AppDir payload (with their Fontmap) on the library path, as
+    AppRun sets it for the application, so that the fonts the fixtures
+    use (not embedded in the PostScript output) are found instead of
+    substituted."""
+    env = dict(os.environ)
+    appdir_fonts = os.path.join(REPO_ROOT, 'AppDir', 'fonts')
+    if os.path.isdir(appdir_fonts):
+        gs_lib = os.environ.get('GS_LIB')
+        env['GS_LIB'] = (appdir_fonts + ':' + gs_lib if gs_lib
+                         else appdir_fonts)
+    return env
+
+
 def gs_rasterize(src, png, dpi=100):
     """Rasterize PS/EPS/PDF to PNG with ghostscript, cropped to the
     bounding box for EPS input."""
     cmd = gs_command(['-sDEVICE=png16m', '-r%d' % dpi,
                       '-dEPSCrop', '-sOutputFile=%s' % png, src])
     subprocess.check_call(cmd, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE)
+                          stderr=subprocess.PIPE, env=gs_env())
 
 
 # The tools that may be native Windows programs under Cygwin (inkscape,
